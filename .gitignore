@@ -1,0 +1,22 @@
+# Dependencias y builds
+node_modules/
+.angular/
+dist/
+target/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Variables de entorno locales y secretos
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Archivos temporales y editores
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+*.log

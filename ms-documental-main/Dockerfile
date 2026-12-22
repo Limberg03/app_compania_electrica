@@ -7,8 +7,8 @@ COPY mvnw .
 COPY .mvn .mvn
 COPY pom.xml .
 
-# Dar permisos de ejecución al wrapper
-RUN chmod +x mvnw
+# Dar permisos de ejecución al wrapper y normalizar saltos de línea
+RUN sed -i 's/\r$//' mvnw && chmod +x mvnw
 
 # Descargar las dependencias
 RUN ./mvnw dependency:go-offline
@@ -27,5 +27,5 @@ COPY --from=build /workspace/app/target/*.jar app.jar
 
 EXPOSE 8080
 
-# Punto de entrada para iniciar la aplicación
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Punto de entrada para iniciar la aplicación respetando memoria del contenedor y PORT de Render
+ENTRYPOINT ["sh", "-c", "java -XX:MaxRAMPercentage=75.0 -Dserver.port=${PORT:-8080} -jar app.jar"]

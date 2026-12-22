@@ -1,0 +1,5 @@
+target/
+volume/
+.git/
+.env
+*.log

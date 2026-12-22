@@ -528,7 +528,8 @@ redactarExpedienteIA: async (_, { expediente_id, tipoDocumento }, { prisma }) =>
             const form = new FormData();
             form.append('file', fs.createReadStream(filePath));
             
-            const aiResponse = await axios.post('http://host.docker.internal:5000/predict/signature', form, {
+            const signatureAiUrl = process.env.SIGNATURE_AI_URL || 'http://host.docker.internal:5000/predict/signature';
+            const aiResponse = await axios.post(signatureAiUrl, form, {
               headers: form.getHeaders()
             });
 

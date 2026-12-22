@@ -1,0 +1,114 @@
+# Render Blueprint para app_compania_electrica
+# Despliega los 4 servicios web (Docker) + base de datos PostgreSQL.
+# En Render Dashboard: New -> Blueprint -> conecta este repositorio.
+
+databases:
+  - name: empresarial-db
+    plan: free
+    databaseName: empresarial
+    user: empresarial_user
+
+services:
+  # 1. Microservicio de Análisis Eléctrico con IA (Python / FastAPI)
+  - type: web
+    name: ms-electro-analisis
+    runtime: docker
+    rootDir: ms-electroAnalisi-main
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
+      - key: LOG_LEVEL
+        value: INFO
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: ENFORCE_SERVICE_API_KEY
+        value: "false"
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+
+  # 2. Microservicio Documental DMS (Java 17 / Spring Boot + AWS S3 & DynamoDB)
+  - type: web
+    name: ms-documental
+    runtime: docker
+    rootDir: ms-documental-main
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: TZ
+        value: America/La_Paz
+      - key: AWS_REGION
+        value: us-east-1
+      - key: AWS_USE_IAM
+        value: "false"
+      - key: AWS_ENDPOINT_URL
+        value: ""
+      - key: AWS_ACCESS_KEY
+        sync: false
+      - key: AWS_SECRET_KEY
+        sync: false
+      - key: AWS_BUCKET_NAME
+        sync: false
+      - key: DYNAMODB_DOCUMENTS_TABLE
+        value: dms-documents
+      - key: DYNAMODB_AUDIT_TABLE
+        value: dms-audit-logs
+      - key: SECURITY_ENABLED
+        value: "false"
+      - key: ENFORCE_API_KEY
+        value: "false"
+      - key: REQUIRE_USER_ID
+        value: "true"
+      - key: REQUIRE_METER_ID
+        value: "false"
+
+  # 3. Microservicio Empresarial / ERP & Hurtos (Node.js / GraphQL / Prisma)
+  - type: web
+    name: ms-empresarial
+    runtime: docker
+    rootDir: ms-empresarial-main
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: empresarial-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
+      - key: GROQ_API_KEY
+        sync: false
+      # Ajustar si Render asigna un sufijo aleatorio a los subdominios .onrender.com
+      - key: ANALYSIS_SERVICE_URL
+        value: https://ms-electro-analisis.onrender.com
+      - key: DMS_SERVICE_URL
+        value: https://ms-documental.onrender.com
+
+  # 4. Frontend Web (Angular 18 + Nginx reverse proxy)
+  - type: web
+    name: fron-electro-web
+    runtime: docker
+    rootDir: FronElectro-main
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      # Ajustar si Render asigna un sufijo aleatorio a los subdominios .onrender.com
+      - key: EMPRESARIAL_API_URL
+        value: https://ms-empresarial.onrender.com
+      - key: DMS_API_URL
+        value: https://ms-documental.onrender.com

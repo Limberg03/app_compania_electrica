@@ -19,8 +19,8 @@ COPY . .
 # Generar el cliente de Prisma
 RUN npx prisma generate
 
-# Exponer el puerto en el que corre la aplicación (4000)
+# Exponer el puerto (Render inyecta PORT dinámicamente)
 EXPOSE 4000
 
-# Comando para iniciar la aplicación
-CMD ["node", "src/index.js"]
+# Sincronizar esquema Prisma con PostgreSQL e iniciar la aplicación
+CMD ["sh", "-c", "npx prisma db push --skip-generate && node src/index.js"]

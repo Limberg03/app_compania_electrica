@@ -1,10 +1,10 @@
 aws:
   s3:
-    endpoint-url:
-    use-iam: true
+    endpoint-url: ${AWS_ENDPOINT_URL:}
+    use-iam: ${AWS_USE_IAM:false}
   dynamodb:
-    endpoint-url:
-    use-iam: true
+    endpoint-url: ${AWS_ENDPOINT_URL:}
+    use-iam: ${AWS_USE_IAM:false}
 
 dms:
   security:
