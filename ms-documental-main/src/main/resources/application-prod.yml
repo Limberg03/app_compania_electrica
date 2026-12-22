@@ -8,11 +8,11 @@ aws:
 
 dms:
   security:
-    enabled: true
-    enforce-api-key: true
-    require-user-id: true
+    enabled: ${SECURITY_ENABLED:false}
+    enforce-api-key: ${ENFORCE_API_KEY:false}
+    require-user-id: ${REQUIRE_USER_ID:true}
   upload:
-    require-meter-id: true
+    require-meter-id: ${REQUIRE_METER_ID:false}
 
 logging:
   level:
