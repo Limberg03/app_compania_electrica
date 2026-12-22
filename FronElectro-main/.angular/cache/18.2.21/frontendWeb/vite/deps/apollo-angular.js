@@ -3,6 +3,7 @@ import {
   gql
 } from "./chunk-V6OCNDHH.js";
 import "./chunk-HYEBOX57.js";
+import "./chunk-JNRQ5B4O.js";
 import {
   Inject,
   Injectable,
@@ -14,7 +15,6 @@ import {
   ɵɵinject
 } from "./chunk-RDFRPTPC.js";
 import "./chunk-7HH7O7JX.js";
-import "./chunk-JNRQ5B4O.js";
 import {
   queueScheduler
 } from "./chunk-DABVEKWK.js";
